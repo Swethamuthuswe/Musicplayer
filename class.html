@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="ECLIPTICA - Hyper-Interactive Music Player with 3D Visuals, Gestures, and Real-time Audio Effects">
+  <title>🎧 ECLIPTICA · Hyper-Interactive Music Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,200;14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Space+Grotesk:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 3D Background Canvas -->
+  <canvas id="bgCanvas3d"></canvas>
+  
+  <!-- Floating Particles Container -->
+  <div class="particle-field" id="particleField"></div>
+  
+  <!-- Ripple Effect Container -->
+  <div class="ripple-container" id="rippleContainer"></div>
+
+  <!-- Main Application Container -->
+  <div class="music-app" id="musicApp">
+    
+    <!-- Header Section with Animated Elements -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon" id="logoIcon">
+          <i class="fas fa-head-side-headphones"></i>
+          <div class="logo-pulse"></div>
+        </div>
+        <span class="logo-text">ECLIPTICA</span>
+        <span class="logo-badge">LIVE</span>
+      </div>
+      <div class="header-actions">
+        <button class="header-btn" id="themeToggleBtn" title="Theme">
+          <i class="fas fa-moon"></i>
+          <span class="btn-ripple"></span>
+        </button>
+        <button class="header-btn" id="fullscreenBtn" title="Fullscreen">
+          <i class="fas fa-expand"></i>
+        </button>
+        <button class="header-btn" id="gestureInfoBtn" title="Gestures">
+          <i class="fas fa-hand-peace"></i>
+        </button>
+        <div class="time-indicator" id="currentTimeDisplay">
+          <i class="far fa-clock"></i>
+          <span>--:--</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3D Cover Art Section with Interactive Rotation -->
+    <div class="cover-section">
+      <div class="cover-3d-container" id="cover3dContainer">
+        <div class="cover-3d-inner" id="cover3dInner">
+          <div class="cover-front" id="coverFront">
+            <img id="albumCover" src="https://placehold.co/500x500/1a1a3e/c084fc?text=ECLIPTICA" alt="Album Art">
+          </div>
+          <div class="cover-back">
+            <div class="cover-back-content">
+              <i class="fas fa-music"></i>
+              <span>Now Playing</span>
+            </div>
+          </div>
+          <div class="cover-left"></div>
+          <div class="cover-right"></div>
+          <div class="cover-top"></div>
+          <div class="cover-bottom"></div>
+        </div>
+      </div>
+      <div class="vinyl-glow" id="vinylGlow"></div>
+      <div class="sound-waves" id="soundWaves">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Song Information with Typing Effect -->
+    <div class="song-info">
+      <div class="song-title-wrapper">
+        <h2 id="songTitle">Midnight Echoes</h2>
+        <button class="favorite-btn" id="favoriteBtn" title="Add to favorites">
+          <i class="far fa-heart"></i>
+          <span class="heart-burst"></span>
+        </button>
+      </div>
+      <p id="artistName">Luna Veil</p>
+      <div class="song-badges">
+        <span class="badge" id="qualityBadge"><i class="fas fa-circle"></i> FLAC</span>
+        <span class="badge" id="bitrateBadge">320 kbps</span>
+        <span class="badge" id="playCountBadge"><i class="fas fa-headphones"></i> 0</span>
+        <span class="badge" id="likesBadge"><i class="fas fa-heart"></i> 0</span>
+      </div>
+      <div class="song-progress-stats" id="songStats">
+        <span class="stat-item"><i class="fas fa-chart-line"></i> <span id="listenerCount">1.2k</span> listening</span>
+        <span class="stat-item"><i class="fas fa-calendar"></i> <span id="releaseYear">2024</span></span>
+      </div>
+    </div>
+
+    <!-- Interactive Progress Bar with Waveform Preview -->
+    <div class="progress-container">
+      <span class="time-current" id="currentTime">0:00</span>
+      <div class="progress-wrapper">
+        <div class="progress-bar-bg" id="progressBarBg">
+          <div class="progress-fill" id="progressFill"></div>
+          <div class="progress-handle" id="progressHandle">
+            <div class="handle-glow"></div>
+          </div>
+          <div class="progress-waveform" id="progressWaveform"></div>
+          <div class="progress-hover-time" id="progressHoverTime"></div>
+        </div>
+        <div class="progress-tooltip" id="progressTooltip">0:00</div>
+      </div>
+      <span class="time-duration" id="durationTime">0:00</span>
+    </div>
+
+    <!-- Main Control Buttons with Haptic Feedback Simulation -->
+    <div class="controls-main">
+      <button class="ctrl-btn" id="shuffleBtn" title="Shuffle">
+        <i class="fas fa-random"></i>
+        <div class="ctrl-ripple"></div>
+      </button>
+      <button class="ctrl-btn" id="prevBtn" title="Previous (←)">
+        <i class="fas fa-backward-step"></i>
+      </button>
+      <button class="ctrl-btn play-pause-btn" id="playPauseBtn" title="Play/Pause (Space)">
+        <i class="fas fa-play" id="playPauseIcon"></i>
+        <div class="play-pulse-ring"></div>
+        <div class="play-pulse-ring delay-1"></div>
+        <div class="play-pulse-ring delay-2"></div>
+      </button>
+      <button class="ctrl-btn" id="nextBtn" title="Next (→)">
+        <i class="fas fa-forward-step"></i>
+      </button>
+      <button class="ctrl-btn" id="repeatBtn" title="Repeat Mode">
+        <i class="fas fa-repeat" id="repeatIcon"></i>
+      </button>
+    </div>
+
+    <!-- Enhanced Extra Controls -->
+    <div class="extra-controls">
+      <div class="volume-area">
+        <button class="volume-icon-btn" id="volumeIconBtn">
+          <i class="fas fa-volume-up" id="volumeIcon"></i>
+        </button>
+        <div class="volume-slider-container">
+          <div class="volume-slider-bg" id="volumeSliderBg">
+            <div class="volume-fill" id="volumeFill"></div>
+            <div class="volume-handle" id="volumeHandle"></div>
+          </div>
+          <div class="volume-tooltip" id="volumeTooltip">80%</div>
+        </div>
+        <span class="volume-value" id="volumeValue">80%</span>
+      </div>
+      
+      <div class="visualizer-container">
+        <canvas id="audioVisualizer" width="300" height="50"></canvas>
+        <div class="visualizer-mode" id="visualizerMode">
+          <button data-mode="bars" class="active"><i class="fas fa-chart-bar"></i></button>
+          <button data-mode="wave"><i class="fas fa-chart-line"></i></button>
+          <button data-mode="circle"><i class="fas fa-circle"></i></button>
+        </div>
+      </div>
+      
+      <div class="speed-control">
+        <button class="speed-btn" id="speedBtn">1.0x <i class="fas fa-chevron-down"></i></button>
+        <div class="speed-menu" id="speedMenu">
+          <button data-speed="0.5">0.5x 🐢</button>
+          <button data-speed="0.75">0.75x</button>
+          <button data-speed="1.0">1.0x ✓</button>
+          <button data-speed="1.25">1.25x</button>
+          <button data-speed="1.5">1.5x ⚡</button>
+          <button data-speed="2.0">2.0x 🚀</button>
+        </div>
+      </div>
+      
+      <button class="queue-toggle" id="queueToggleBtn">
+        <i class="fas fa-list-ul"></i>
+        <span>Queue</span>
+        <span class="queue-badge" id="queueBadge">8</span>
+      </button>
+    </div>
+
+    <!-- Gesture Hint Overlay -->
+    <div class="gesture-hint" id="gestureHint">
+      <div class="gesture-content">
+        <i class="fas fa-hand-peace"></i>
+        <div class="gesture-text">
+          <span>Swipe ← → to change track</span>
+          <span>Swipe ↑ ↓ for volume</span>
+          <span>Double tap to play/pause</span>
+          <span>Long press for options</span>
+        </div>
+        <button id="closeGestureHint"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+
+    <!-- Queue Panel with Drag-and-Drop -->
+    <div class="queue-panel" id="queuePanel">
+      <div class="queue-header">
+        <div class="queue-header-left">
+          <i class="fas fa-music"></i>
+          <span>PLAY QUEUE</span>
+          <span class="queue-count" id="queueCount">0</span>
+        </div>
+        <div class="queue-header-actions">
+          <button id="shuffleQueueBtn" title="Shuffle Queue"><i class="fas fa-random"></i></button>
+          <button id="clearQueueBtn" title="Clear Queue"><i class="fas fa-trash-alt"></i></button>
+          <button id="closeQueueBtn"><i class="fas fa-times"></i></button>
+        </div>
+      </div>
+      <div class="queue-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="queueSearchInput" placeholder="Search in queue..." autocomplete="off">
+        <button id="clearSearchBtn"><i class="fas fa-times-circle"></i></button>
+      </div>
+      <div class="queue-list" id="queueList"></div>
+      <div class="queue-footer">
+        <button id="saveQueueBtn"><i class="fas fa-save"></i> Save</button>
+        <button id="loadDefaultQueueBtn"><i class="fas fa-undo-alt"></i> Reset</button>
+        <button id="exportQueueBtn"><i class="fas fa-download"></i> Export</button>
+      </div>
+    </div>
+
+    <!-- Favorites Panel -->
+    <div class="favorites-panel" id="favoritesPanel">
+      <div class="favorites-header">
+        <div class="favorites-header-left">
+          <i class="fas fa-heart"></i>
+          <span>FAVORITES</span>
+          <span class="favorites-count" id="favoritesCount">0</span>
+        </div>
+        <button id="closeFavoritesBtn"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="favorites-list" id="favoritesList"></div>
+    </div>
+
+    <!-- Equalizer Panel with Real-time Preview -->
+    <div class="eq-panel" id="eqPanel">
+      <div class="eq-header">
+        <span><i class="fas fa-sliders-h"></i> EQUALIZER</span>
+        <button id="closeEqBtn"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="eq-presets">
+        <button data-preset="flat">Flat</button>
+        <button data-preset="rock">Rock</button>
+        <button data-preset="pop">Pop</button>
+        <button data-preset="jazz">Jazz</button>
+        <button data-preset="classical">Classical</button>
+        <button data-preset="bass">Bass Boost</button>
+      </div>
+      <div class="eq-bands" id="eqBands"></div>
+      <div class="eq-footer">
+        <button id="resetEqBtn">Reset EQ</button>
+        <button id="toggleEqBtn" class="eq-toggle-btn">Enable EQ</button>
+      </div>
+    </div>
+
+    <!-- Lyrics Panel -->
+    <div class="lyrics-panel" id="lyricsPanel">
+      <div class="lyrics-header">
+        <span><i class="fas fa-align-left"></i> LYRICS</span>
+        <button id="closeLyricsBtn"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="lyrics-content" id="lyricsContent">
+        <div class="lyrics-line active">♪ Loading lyrics... ♪</div>
+      </div>
+    </div>
+
+    <!-- Sleep Timer Panel -->
+    <div class="sleep-timer-panel" id="sleepTimerPanel">
+      <div class="sleep-timer-content">
+        <div class="sleep-timer-header">
+          <span><i class="fas fa-bed"></i> Sleep Timer</span>
+          <button id="closeSleepTimerBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="sleep-timer-options">
+          <button data-minutes="5">5 min</button>
+          <button data-minutes="10">10 min</button>
+          <button data-minutes="15">15 min</button>
+          <button data-minutes="30">30 min</button>
+          <button data-minutes="60">60 min</button>
+          <button id="cancelSleepTimer">Cancel</button>
+        </div>
+        <div class="sleep-timer-status" id="sleepTimerStatus"></div>
+      </div>
+    </div>
+
+    <!-- Now Playing Bar (Mobile) -->
+    <div class="now-playing-bar" id="nowPlayingBar">
+      <div class="np-art" id="npArt">
+        <div class="np-art-img"></div>
+      </div>
+      <div class="np-info">
+        <span id="npTitle">Midnight Echoes</span>
+        <span id="npArtist">Luna Veil</span>
+      </div>
+      <div class="np-controls">
+        <button id="npPrev"><i class="fas fa-step-backward"></i></button>
+        <button id="npPlayPause"><i class="fas fa-play"></i></button>
+        <button id="npNext"><i class="fas fa-step-forward"></i></button>
+      </div>
+      <button class="np-queue-toggle" id="npQueueToggle">
+        <i class="fas fa-list-ul"></i>
+      </button>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Keyboard Shortcuts Hint -->
+    <div class="keyboard-hint" id="keyboardHint">
+      <span><kbd>␣</kbd> Play/Pause</span>
+      <span><kbd>→</kbd> Next</span>
+      <span><kbd>←</kbd> Prev</span>
+      <span><kbd>↑</kbd> Vol +</span>
+      <span><kbd>↓</kbd> Vol -</span>
+      <span><kbd>F</kbd> ❤️</span>
+      <span><kbd>E</kbd> EQ</span>
+      <span><kbd>Q</kbd> Queue</span>
+      <span><kbd>L</kbd> Lyrics</span>
+      <span><kbd>⇧</kbd> Shuffle</span>
+      <span><kbd>⇄</kbd> Repeat</span>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-spinner">
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+        <p>Loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Element -->
+  <audio id="audioPlayer" preload="metadata" crossorigin="anonymous"></audio>
+
+  <!-- TypeScript Compiled JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>
